@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Team {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  abbreviation String
+  wins         Int      @default(0)
+  losses       Int      @default(0)
+  players      Player[]
+  
+  // Relations for matches
+  matchesAsTeam1 Match[] @relation("Team1")
+  matchesAsTeam2 Match[] @relation("Team2")
+  matchesWon     Match[] @relation("Winner")
+  
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+}
+
+model Player {
+  id        String   @id @default(uuid())
+  handle    String   
+  name      String?
+  role      String?
+  teamId    String?
+  team      Team?    @relation(fields: [teamId], references: [id])
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model Match {
+  id          String   @id @default(uuid())
+  date        DateTime
+  status      String   @default("upcoming") // 'upcoming', 'completed', 'live'
+  
+  team1Id     String
+  team2Id     String
+  team1       Team     @relation("Team1", fields: [team1Id], references: [id])
+  team2       Team     @relation("Team2", fields: [team2Id], references: [id])
+  
+  team1Score  Int?
+  team2Score  Int?
+  
+  winnerId    String?
+  winner      Team?    @relation("Winner", fields: [winnerId], references: [id])
+  
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
