@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# To support the Daily Cron Job for Liquipedia sync on Netlify
+[functions."sync-cron"]
+  schedule = "@daily"
